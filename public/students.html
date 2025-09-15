@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>CRUD Operations</title>
+        <link rel="stylesheet" href="styles.css">
+       
+        <title> Student Database</title>
+
+        <nav class = "anchor">
+	<a  href= "/">Home</a>            
+        <a href= "request_tutoring.html">Request Tutoring</a>
+        <a href= "reviews">Reviews</a>
+        <a href= "on_campus_staff.html">On Campus Staff</a>
+        <a href= "students.html">Student Database</a>
+</nav>
+
+    </head>
+    <body>
+        <h1>CRUD operations on student database</h1>
+
+        <section>
+            <h2>Add student to the database</h2>
+            <form id="createForm">
+                <label for="createName">Name:</label>
+                <input type="text" id="createName" name="name" required><br><br>
+
+                <label for="createClass">Class to receive tutoring in:</label>
+                <input type="text" id="createClass" name="course" required><br><br>
+
+                <label for="createTime">Time of tutoring session:</label>
+                <input type="text" id="createTime" name="time" required><br><br>
+
+                <label for="createDescription">Description:</label>
+                <textarea id="createDescription" name="description"
+                    required></textarea><br><br>
+
+                
+                <button type="submit">Create</button>
+            </form>
+        </section>
+
+        <section>
+            <h2>Get student database</h2>
+            <button id="readAllButton">Fetch all students</button>
+            <ul id="itemsList"></ul>
+        </section>
+
+        <section>
+            <h2>Update student database</h2>
+            <form id="updateForm">
+                <label for="updateId">Update student ID:</label>
+                <input type="text" id="updateId" name="id" required><br><br>
+
+                <label for="updateName">Update student name:</label>
+                <input type="text" id="updateName" name="name" required><br><br>
+
+                <label for="updateClass">Update class receiving tutoring in:</label>
+                <input type="text" id="updateClass" name="course" required><br><br>
+
+                <label for="updateTime">Update tutoring session time:</label>
+                <input type="text" id="updateTime" name="time" required><br><br>
+
+                <label for="updateDescription">Update description:</label>
+                <textarea id="updateDescription" name="description"
+                    required></textarea><br><br>
+                <button type="submit">Update</button>
+            </form>
+        </section>
+
+        <section>
+            <h2>Delete student from the database</h2>
+            <form id="deleteForm">
+                <label for="deleteId">Student ID:</label>
+                <input type="text" id="deleteId" name="id" required><br><br>
+                <button type="submit">Delete</button>
+            </form>
+        </section>
+
+        <script>
+        // Create 
+        document.getElementById('createForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('createName').value;
+            const course = document.getElementById('createClass').value;
+            const time = document.getElementById('createTime').value;
+            const description = document.getElementById('createDescription').value;
+
+            const response = await fetch('/items', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ name, course, time, description })
+            });
+            const data = await response.json();
+            alert(data.message || data.error);
+        });
+
+        // Read All
+        document.getElementById('readAllButton').addEventListener('click', async () => {
+            const response = await fetch('/items');
+            const items = await response.json();
+            const itemsList = document.getElementById('itemsList');
+            itemsList.innerHTML = ''; 
+            if (items.length > 0) {
+                items.forEach(item => {
+                    const li = document.createElement('li');
+                    li.textContent = `ID: ${item._id}, Name: ${item.name}, Class receiving tutoring in: ${item.course}, Time of tutoring session: ${item.time}, Description: ${item.description}`;
+                    itemsList.appendChild(li);
+                });
+            } else {
+                itemsList.textContent = 'No items found.';
+            }
+        });
+
+        // Update 
+        document.getElementById('updateForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('updateId').value;
+            const name = document.getElementById('updateName').value;
+
+            const course = document.getElementById('updateClass').value;
+            const time = document.getElementById('updateTime').value;
+
+
+
+            const description = document.getElementById('updateDescription').value;
+
+            const response = await fetch(`/items/${id}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ name, course, time, description })
+            });
+            const data = await response.json();
+            alert(data.message || data.error);
+        });
+
+        // Delete
+        document.getElementById('deleteForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('deleteId').value;
+
+            const response = await fetch(`/items/${id}`, {
+                method: 'DELETE'
+            });
+            const data = await response.json();
+            alert(data.message || data.error);
+        });
+    </script>
+
+    
+<footer>
+   <p class = "last">Created on 02/15/2014</p>
+ </footer>
+    </body>
+</html>
